@@ -1,427 +1,493 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>بصمتي البيئية — احسب أثرك الكربوني</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-  :root{
-    --pine:#173425;
-    --pine-2:#1F4230;
-    --sage:#7BA083;
-    --sage-light:#B9CCB9;
-    --clay:#BA5D2E;
-    --clay-light:#E08A52;
-    --sand:#EFE8D8;
-    --sand-2:#E3D9C2;
-    --ink:#15201A;
-    --sky:#245E6E;
-    --paper:#FBF8F1;
-    --danger:#B5432E;
-    --ok:#3E7C4A;
-    --warn:#C08A2E;
-    --radius:18px;
-    --shadow: 0 14px 40px -18px rgba(23,52,37,0.35);
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  html{scroll-behavior:smooth;}
-  body{
-    font-family:'Tajawal', sans-serif;
-    background:var(--paper);
-    color:var(--ink);
-    line-height:1.7;
-    overflow-x:hidden;
-  }
-  h1,h2,h3,h4, .display{
-    font-family:'Cairo', sans-serif;
-  }
-  a{color:inherit;}
-  img{max-width:100%;}
-  .container{
-    max-width:1120px;
-    margin:0 auto;
-    padding:0 24px;
-  }
-  ::selection{ background:var(--clay-light); color:var(--paper); }
-
-  .zellige{
-    background-image:
-      radial-gradient(circle at 0 0, transparent 9px, var(--pine-2) 9.5px, var(--pine-2) 10px, transparent 10.5px),
-      radial-gradient(circle at 40px 40px, transparent 9px, var(--pine-2) 9.5px, var(--pine-2) 10px, transparent 10.5px);
-    background-size:40px 40px;
-  }
-
-  header{
-    position:sticky; top:0; z-index:50;
-    background:rgba(23,52,37,0.94);
-    backdrop-filter:blur(6px);
-    border-bottom:1px solid rgba(255,255,255,0.08);
-  }
-  nav{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:16px 24px; max-width:1120px; margin:0 auto;
-  }
-  .brand{
-    display:flex; align-items:center; gap:10px;
-    color:var(--sand); font-family:'Cairo',sans-serif; font-weight:800; font-size:1.15rem;
-  }
-  .brand .mark{
-    width:34px; height:34px; border-radius:50%;
-    background:conic-gradient(from 220deg, var(--sage) 0deg, var(--clay) 140deg, var(--sky) 260deg, var(--sage) 360deg);
-    display:inline-block;
-    box-shadow: inset 0 0 0 3px var(--pine);
-  }
-  .navlinks{ display:flex; gap:26px; font-size:.95rem; color:var(--sand-2);}
-  .navlinks a{ text-decoration:none; opacity:.85; transition:opacity .2s;}
-  .navlinks a:hover{ opacity:1; color:var(--sage-light);}
-  .nav-cta{
-    background:var(--clay); color:var(--paper); border:none;
-    padding:10px 20px; border-radius:999px; font-family:'Tajawal'; font-weight:700; font-size:.9rem;
-    cursor:pointer; transition:transform .15s, background .2s;
-  }
-  .nav-cta:hover{ background:var(--clay-light); transform:translateY(-1px);}
-
-  .hero{
-    position:relative;
-    background:radial-gradient(120% 140% at 20% -10%, var(--pine-2), var(--pine) 55%, #0F2318 100%);
-    color:var(--sand);
-    padding:76px 0 90px;
-    overflow:hidden;
-  }
-  .hero::before{
-    content:"";
-    position:absolute; inset:0;
-    background-image:
-      radial-gradient(circle at 12% 18%, transparent 40px, rgba(255,255,255,0.05) 41px, rgba(255,255,255,0.05) 42px, transparent 43px),
-      radial-gradient(circle at 88% 30%, transparent 60px, rgba(255,255,255,0.04) 61px, rgba(255,255,255,0.04) 62px, transparent 63px),
-      radial-gradient(circle at 70% 85%, transparent 50px, rgba(255,255,255,0.05) 51px, rgba(255,255,255,0.05) 52px, transparent 53px);
-    pointer-events:none;
-  }
-  .hero-grid{
-    position:relative; z-index:2;
-    display:grid; grid-template-columns:1.15fr .85fr; gap:50px; align-items:center;
-  }
-  .eyebrow{
-    display:inline-flex; align-items:center; gap:8px;
-    font-size:.82rem; letter-spacing:.02em; color:var(--sage-light);
-    background:rgba(123,160,131,0.12); border:1px solid rgba(123,160,131,0.35);
-    padding:6px 14px; border-radius:999px; margin-bottom:22px;
-  }
-  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--sage); box-shadow:0 0 0 4px rgba(123,160,131,0.25);}
-  .hero h1{
-    font-size:clamp(2.1rem, 4.4vw, 3.4rem);
-    font-weight:900; line-height:1.25; color:#fff;
-    margin-bottom:20px;
-  }
-  .hero h1 span{ color:var(--clay-light);}
-  .hero p{
-    font-size:1.08rem; color:var(--sand-2); max-width:52ch; margin-bottom:30px;
-  }
-  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap;}
-  .btn-primary{
-    background:var(--clay); color:#fff; border:none;
-    padding:15px 30px; border-radius:999px; font-family:'Cairo'; font-weight:700; font-size:1rem;
-    cursor:pointer; transition:transform .15s, box-shadow .2s; box-shadow:0 10px 24px -8px rgba(186,93,46,0.6);
-  }
-  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -8px rgba(186,93,46,0.75);}
-  .btn-ghost{
-    background:transparent; color:var(--sand); border:1px solid rgba(255,255,255,0.3);
-    padding:15px 26px; border-radius:999px; font-family:'Tajawal'; font-weight:700; font-size:.95rem;
-    cursor:pointer; transition:.2s;
-  }
-  .btn-ghost:hover{ background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.55);}
-  .hero-stats{ display:flex; gap:26px; margin-top:38px; flex-wrap:wrap;}
-  .hero-stats div{ min-width:110px;}
-  .hero-stats b{ display:block; font-family:'Cairo'; font-size:1.5rem; color:#fff;}
-  .hero-stats span{ font-size:.8rem; color:var(--sand-2);}
-
-  .gauge-wrap{
-    position:relative; display:flex; justify-content:center; align-items:center;
-  }
-  .gauge-card{
-    background:rgba(255,255,255,0.04);
-    border:1px solid rgba(255,255,255,0.12);
-    border-radius:28px; padding:34px 30px;
-    text-align:center; backdrop-filter:blur(4px);
-    width:100%; max-width:340px;
-  }
-  .gauge-card .cap{ font-size:.85rem; color:var(--sage-light); margin-bottom:14px;}
-  #heroGauge{ width:220px; height:220px; margin:0 auto;}
-  .gauge-num{ font-family:'Cairo'; font-weight:900; font-size:2.3rem; color:#fff; margin-top:6px;}
-  .gauge-unit{ font-size:.8rem; color:var(--sand-2);}
-  .gauge-note{ margin-top:14px; font-size:.82rem; color:var(--sage-light);}
-
-  section{ padding:80px 0;}
-  .section-head{ max-width:640px; margin-bottom:46px;}
-  .kicker{
-    font-size:.8rem; font-weight:700; color:var(--clay); letter-spacing:.03em;
-    display:flex; align-items:center; gap:8px; margin-bottom:12px;
-  }
-  .kicker::before{ content:""; width:22px; height:2px; background:var(--clay); display:inline-block;}
-  .section-head h2{ font-size:clamp(1.6rem,3vw,2.2rem); color:var(--pine); font-weight:800;}
-  .section-head p{ color:#516152; margin-top:12px; font-size:1.02rem; max-width:60ch;}
-
-  .calc-shell{
-    background:#fff; border-radius:28px; box-shadow:var(--shadow);
-    border:1px solid var(--sand-2); overflow:hidden;
-  }
-  .calc-tabs{
-    display:flex; overflow-x:auto; background:var(--sand);
-    border-bottom:1px solid var(--sand-2);
-  }
-  .calc-tab{
-    flex:1; min-width:140px; text-align:center; padding:18px 10px;
-    font-family:'Cairo'; font-weight:700; font-size:.88rem; color:#7C8A7C;
-    cursor:pointer; border-bottom:3px solid transparent; transition:.2s; white-space:nowrap;
-    display:flex; flex-direction:column; align-items:center; gap:6px;
-  }
-  .calc-tab .n{
-    width:26px; height:26px; border-radius:50%; background:#fff; color:#7C8A7C;
-    display:flex; align-items:center; justify-content:center; font-size:.78rem; border:1px solid var(--sand-2);
-  }
-  .calc-tab.active{ color:var(--pine); border-bottom-color:var(--clay); background:#fff;}
-  .calc-tab.active .n{ background:var(--clay); color:#fff; border-color:var(--clay);}
-  .calc-tab.done .n{ background:var(--sage); color:#fff; border-color:var(--sage);}
-
-  .calc-body{ padding:40px; }
-  .panel{ display:none; animation:fade .35s ease; }
-  .panel.active{ display:block; }
-  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
-
-  .panel h3{ color:var(--pine); font-size:1.25rem; margin-bottom:6px;}
-  .panel .sub{ color:#6D7C6E; font-size:.92rem; margin-bottom:26px;}
-
-  .field{ margin-bottom:24px; }
-  .field label{
-    display:flex; justify-content:space-between; align-items:baseline;
-    font-family:'Cairo'; font-weight:700; font-size:.94rem; color:var(--ink); margin-bottom:10px;
-  }
-  .field label .val{ color:var(--clay); font-family:'Tajawal'; font-weight:700;}
-  input[type=range]{
-    width:100%; -webkit-appearance:none; height:8px; border-radius:999px;
-    background:var(--sand-2); outline:none;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
-    background:var(--clay); border:4px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.25); cursor:pointer;
-  }
-  input[type=range]::-moz-range-thumb{
-    width:22px; height:22px; border-radius:50%; background:var(--clay); border:4px solid #fff; cursor:pointer;
-  }
-  .hint{ font-size:.8rem; color:#8B978B; margin-top:6px;}
-
-  .choice-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px;}
-  .choice{
-    border:1.5px solid var(--sand-2); border-radius:14px; padding:14px 12px; text-align:center;
-    cursor:pointer; transition:.15s; font-size:.88rem; font-weight:600; color:#516152;
-  }
-  .choice:hover{ border-color:var(--sage);}
-  .choice.selected{ border-color:var(--clay); background:#FDF3EC; color:var(--clay); font-weight:800;}
-  .choice .ic{ font-size:1.5rem; display:block; margin-bottom:6px;}
-
-  .panel-nav{ display:flex; justify-content:space-between; margin-top:34px; }
-  .btn-sm{
-    padding:12px 24px; border-radius:999px; border:1.5px solid var(--sand-2); background:#fff;
-    font-family:'Cairo'; font-weight:700; font-size:.9rem; color:var(--pine); cursor:pointer; transition:.2s;
-  }
-  .btn-sm.primary{ background:var(--pine); color:#fff; border-color:var(--pine); }
-  .btn-sm.primary:hover{ background:var(--pine-2);}
-  .btn-sm:hover{ border-color:var(--sage);}
-  .btn-sm:disabled{ opacity:.4; cursor:not-allowed;}
-
-  #results{ display:none; }
-  .result-grid{
-    display:grid; grid-template-columns:1fr 1fr; gap:28px;
-  }
-  .result-card{
-    background:#fff; border-radius:24px; padding:32px; box-shadow:var(--shadow); border:1px solid var(--sand-2);
-  }
-  .big-number{ text-align:center; padding:10px 0 6px;}
-  .big-number .num{ font-family:'Cairo'; font-weight:900; font-size:3.4rem; color:var(--pine);}
-  .big-number .unit{ color:#6D7C6E; font-size:.95rem;}
-  .compare-bar{ margin-top:22px; }
-  .compare-row{ display:flex; align-items:center; gap:12px; margin-bottom:14px; font-size:.86rem;}
-  .compare-row .label{ width:110px; color:#516152; flex-shrink:0;}
-  .compare-row .track{ flex:1; height:10px; background:var(--sand); border-radius:999px; overflow:hidden;}
-  .compare-row .fill{ height:100%; border-radius:999px; }
-  .compare-row .amt{ width:70px; text-align:left; font-weight:700; color:var(--pine); flex-shrink:0;}
-
-  .badge{
-    display:inline-block; padding:6px 16px; border-radius:999px; font-family:'Cairo'; font-weight:800; font-size:.82rem;
-    margin-top:8px;
-  }
-  .rec-list{ list-style:none; margin-top:18px; display:flex; flex-direction:column; gap:14px;}
-  .rec-list li{
-    display:flex; gap:12px; align-items:flex-start; font-size:.92rem; color:#3A473B;
-    background:var(--sand); border-radius:14px; padding:14px 16px;
-  }
-  .rec-list li .ic{ font-size:1.2rem; flex-shrink:0;}
-
-  canvas#breakdownChart{ max-height:280px; }
-
-  .tips-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px;}
-  .tip-card{
-    background:#fff; border:1px solid var(--sand-2); border-radius:20px; padding:26px;
-    transition:.2s; position:relative; overflow:hidden;
-  }
-  .tip-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--sage);}
-  .tip-card .ic{
-    width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-    font-size:1.4rem; margin-bottom:16px; background:var(--sand);
-  }
-  .tip-card h4{ font-family:'Cairo'; font-size:1.02rem; color:var(--pine); margin-bottom:8px;}
-  .tip-card p{ font-size:.88rem; color:#5C6B5D;}
-
-  .method{
-    background:var(--pine); color:var(--sand); border-radius:28px; padding:50px; position:relative; overflow:hidden;
-  }
-  .method::after{
-    content:""; position:absolute; inset:0;
-    background-image: radial-gradient(circle at 90% 10%, rgba(123,160,131,0.15), transparent 45%);
-  }
-  .method-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:26px; position:relative; z-index:1;}
-  .method-grid div b{ display:block; font-family:'Cairo'; font-size:1.7rem; color:var(--clay-light); margin-bottom:6px;}
-  .method-grid div span{ font-size:.85rem; color:var(--sand-2);}
-  .method p.note{ margin-top:30px; font-size:.85rem; color:var(--sand-2); position:relative; z-index:1; border-top:1px solid rgba(255,255,255,0.12); padding-top:20px;}
-
-  footer{
-    background:#0F2318; color:var(--sand-2); padding:44px 0; text-align:center; font-size:.85rem;
-  }
-  footer .brand{ justify-content:center; margin-bottom:10px; color:#fff;}
-
-  @media(max-width:880px){
-    .hero-grid{ grid-template-columns:1fr;}
-    .result-grid{ grid-template-columns:1fr;}
-    .method-grid{ grid-template-columns:repeat(2,1fr);}
-    .navlinks{ display:none;}
-    .calc-body{ padding:26px;}
-  }
-  @media (prefers-reduced-motion: reduce){
-    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
-  }
-  :focus-visible{ outline:3px solid var(--sky); outline-offset:2px; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بصمتي البيئية | My Eco Footprint | Mon Empreinte Écologique</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js للرسوم البيانية -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Poppins:wght@300;400;600;700&display=swap');
+        .font-ar { font-family: 'Cairo', sans-serif; }
+        .font-en-fr { font-family: 'Poppins', sans-serif; }
+        .step-card { display: none; }
+        .step-card.active { display: block; }
+    </style>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 font-ar transition-all duration-300">
 
-<header>
-  <nav>
-    <div class="brand"><span class="mark"></span> بصمتي البيئية</div>
-    <div class="navlinks">
-      <a href="#calc">الحاسبة</a>
-      <a href="#tips">نصائح</a>
-      <a href="#method">المنهجية</a>
-    </div>
-    <button class="nav-cta" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">ابدأ الحساب</button>
-  </nav>
-</header>
+    <!-- شريط التنقل / Navbar -->
+    <nav class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-100 px-6 py-4 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="bg-emerald-500 text-white p-2 rounded-xl shadow-md shadow-emerald-200">
+                <i class="fa-solid fa-leaf text-xl animate-pulse"></i>
+            </div>
+            <span class="text-xl font-bold bg-gradient-to-l from-emerald-600 to-teal-500 bg-clip-text text-transparent" data-i18n="logo">بصمتي البيئية</span>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- زر تبديل اللغات الثلاثي -->
+            <button onclick="rotateLanguage()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+                <i class="fa-solid fa-globe text-emerald-500"></i>
+                <span id="langBtnText">English</span>
+            </button>
+        </div>
+    </nav>
 
-<section class="hero">
-  <div class="container hero-grid">
-    <div>
-      <div class="eyebrow"><span class="dot"></span> أداة تفاعلية لحساب البصمة الكربونية</div>
-      <h1>اعرف أثرك على <span>الأرض</span>، بالأرقام لا بالتخمين</h1>
-      <p>حاسبة عربية تفصيلية تقيس بصمتك البيئية انطلاقًا من تنقلاتك واستهلاكك المنزلي وغذائك ونفاياتك، وتمنحك توصيات عملية لتقليصها — خطوة نحو بيئة أنظف تبدأ من عاداتك اليومية.</p>
-      <div class="hero-actions">
-        <button class="btn-primary" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">احسب بصمتي الآن ←</button>
-        <button class="btn-ghost" onclick="document.getElementById('method').scrollIntoView({behavior:'smooth'})">كيف نحسبها؟</button>
-      </div>
-      <div class="hero-stats">
-        <div><b>5</b><span>محاور قياس دقيقة</span></div>
-        <div><b>&lt;3</b><span>دقائق لإتمام الحساب</span></div>
-        <div><b>+12</b><span>توصية عملية مخصصة</span></div>
-      </div>
-    </div>
-    <div class="gauge-wrap">
-      <div class="gauge-card">
-        <div class="cap">المعدّل التونسي التقريبي للفرد سنويًا</div>
-        <canvas id="heroGauge"></canvas>
-        <div class="gauge-num">2.3</div>
-        <div class="gauge-unit">طن CO₂e / سنة</div>
-        <div class="gauge-note">🌿 قارن بصمتك الشخصية بهذا المعدل بعد إتمام الحاسبة</div>
-      </div>
-    </div>
-  </div>
-</section>
+    <!-- البطل / Hero Section -->
+    <header class="max-w-6xl mx-auto px-6 pt-12 pb-6 text-center">
+        <span class="bg-emerald-50 text-emerald-700 font-semibold px-4 py-1.5 rounded-full text-sm inline-block mb-4 shadow-sm border border-emerald-100" data-i18n="hero-tag">تحدّي المناخ يبدأ من الوعي</span>
+        <h1 class="text-4xl md:text-5xl font-extrabold text-slate-950 leading-tight mb-4" data-i18n="hero-title">اكتشف أثرك البيئي الخفي في ثوانٍ</h1>
+        <p class="text-slate-500 max-w-2xl mx-auto text-base md:text-lg" data-i18n="hero-desc">نحن لا نرى غاز ثاني أكسيد الكربون، لكن أفعالنا اليومية تحرره. حوّل عاداتك إلى أرقام ملموسة وساهم في حماية تونس وكوكبنا.</p>
+        
+        <!-- مؤشر المقارنة السريع -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+            <div class="p-3 border-b md:border-b-0 md:border-l border-slate-100">
+                <p class="text-xs text-slate-400 font-semibold" data-i18n="ref-tn">المعدل الوطني (تونس)</p>
+                <p class="text-xl font-bold text-slate-700 mt-1">2.6 <span class="text-xs text-slate-400" data-i18n="ton-yr">طن/سنة</span></p>
+            </div>
+            <div class="p-3 border-b md:border-b-0 md:border-l border-slate-100">
+                <p class="text-xs text-slate-400 font-semibold" data-i18n="ref-world">المعدل العالمي</p>
+                <p class="text-xl font-bold text-slate-700 mt-1">4.7 <span class="text-xs text-slate-400" data-i18n="ton-yr">طن/سنة</span></p>
+            </div>
+            <div class="p-3">
+                <p class="text-xs text-emerald-600 font-semibold" data-i18n="ref-paris">هدف اتفاقية باريس</p>
+                <p class="text-xl font-bold text-emerald-500 mt-1">&lt; 2.0 <span class="text-xs text-emerald-400" data-i18n="ton-yr">طن/سنة</span></p>
+            </div>
+        </div>
+    </header>
 
-<section id="calc">
-  <div class="container">
-    <div class="section-head">
-      <div class="kicker">الحاسبة</div>
-      <h2>أدخل بيانات نمط حياتك</h2>
-      <p>خمس خطوات سريعة. كل رقم تُدخله يُترجَم مباشرة إلى انبعاثات ثاني أكسيد الكربون المكافئ (CO₂e) باستخدام معاملات انبعاث معتمدة دوليًا.</p>
-    </div>
+    <!-- القسم الرئيسي للحاسبة التفاعلية -->
+    <main class="max-w-3xl mx-auto px-6 py-8">
+        <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
+            
+            <!-- شريط التقدم -->
+            <div class="bg-slate-50 border-b border-slate-100 px-8 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="bg-emerald-500 text-white text-xs w-6 h-6 rounded-full flex items-center justify-center font-bold" id="stepNumber">1</span>
+                    <span class="text-sm font-bold text-slate-700" id="stepTitle" data-i18n="step1-title">النقل والمواصلات</span>
+                </div>
+                <div class="w-32 bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div id="progressBar" class="bg-emerald-500 h-full transition-all duration-300" style="width: 20%;"></div>
+                </div>
+            </div>
 
-    <div class="calc-shell">
-      <div class="calc-tabs" id="tabs"></div>
-      <div class="calc-body">
+            <!-- محتوى الخطوات التفاعلية -->
+            <div class="p-8">
+                <form id="calcForm" onsubmit="event.preventDefault();">
+                    
+                    <!-- الخطوة 1: النقل -->
+                    <div class="step-card active" id="step-1">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl text-blue-500 mb-2"><i class="fa-solid fa-car"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800" data-i18n="q1-head">تنقلاتك الأسبوعية بالسيارة أو وسائل النقل</h3>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q1-l1">المسافة المقطوعة بالسيارة (أسبوعيًا)</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q1-u1">كيلومتر</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('car', -50)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="car" value="50" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('car', 50)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q1-l2">استخدام النقل العمومي (حافلة، مترو)</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q1-u2">ساعات في الأسبوع</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('public', -2)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="public" value="4" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('public', 2)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-        <div class="panel active" data-panel="0">
-          <h3>🚗 النقل والتنقل</h3>
-          <p class="sub">المسافات الأسبوعية التي تقطعها بمختلف وسائل النقل.</p>
-          <div class="field">
-            <label>سيارة شخصية (بنزين/ديزل) <span class="val" id="v-car">40 كم/أسبوع</span></label>
-            <input type="range" id="car" min="0" max="700" step="10" value="40" oninput="syncVal('car','v-car',' كم/أسبوع')">
-          </div>
-          <div class="field">
-            <label>النقل العمومي (حافلة/مترو/قطار) <span class="val" id="v-bus">20 كم/أسبوع</span></label>
-            <input type="range" id="bus" min="0" max="500" step="10" value="20" oninput="syncVal('bus','v-bus',' كم/أسبوع')">
-          </div>
-          <div class="field">
-            <label>دراجة نارية <span class="val" id="v-moto">0 كم/أسبوع</span></label>
-            <input type="range" id="moto" min="0" max="300" step="10" value="0" oninput="syncVal('moto','v-moto',' كم/أسبوع')">
-          </div>
-          <div class="field">
-            <label>رحلات جوية <span class="val" id="v-flight">1 رحلة/سنة</span></label>
-            <input type="range" id="flight" min="0" max="10" step="1" value="1" oninput="syncVal('flight','v-flight',' رحلة/سنة')">
-            <div class="hint">تُحسب كرحلات متوسطة المسافة (~1500 كم).</div>
-          </div>
+                    <!-- الخطوة 2: الطاقة -->
+                    <div class="step-card" id="step-2">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl text-amber-500 mb-2"><i class="fa-solid fa-bolt"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800" data-i18n="q2-head">استهلاك الطاقة الكهربائية والغاز في المنزل</h3>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q2-l1">قيمة فاتورة الكهرباء التقريبية (شهرين)</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q2-u1">دينار تونسي (TND)</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('electricity', -20)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="electricity" value="60" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('electricity', 20)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 3: الغذاء -->
+                    <div class="step-card" id="step-3">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl text-orange-500 mb-2"><i class="fa-solid fa-utensils"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800" data-i18n="q3-head">نمط استهلاك اللحوم الحمراء والبيضاء</h3>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q3-l1">عدد الوجبات التي تحتوي على لحوم حمراء</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q3-u1">وجبات في الأسبوع</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('meat', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="meat" value="3" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('meat', 1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 4: النفايات -->
+                    <div class="step-card" id="step-4">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl text-purple-500 mb-2"><i class="fa-solid fa-trash-can"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800" data-i18n="q4-head">إنتاج النفايات المنزلية ومدى فرزها</h3>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q4-l1">أكياس القمامة الممتلئة المنتجة عائلياً</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q4-u1">أكياس في الأسبوع</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('waste', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="waste" value="4" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('waste', 1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة 5: الماء -->
+                    <div class="step-card" id="step-5">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl text-cyan-500 mb-2"><i class="fa-solid fa-droplet"></i></div>
+                            <h3 class="text-lg font-bold text-slate-800" data-i18n="q5-head">معدل استهلاك المياه في النشاطات اليومية</h3>
+                        </div>
+                        <div class="space-y-6">
+                            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block font-bold text-sm text-slate-700" data-i18n="q5-l1">معدل مرات الاستحمام الأسبوعية المعتادة</label>
+                                    <span class="text-xs text-slate-400" data-i18n="q5-u1">مرة في الأسبوع</span>
+                                </div>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" onclick="changeVal('water', -1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">-</button>
+                                    <input type="number" id="water" value="3" min="0" class="w-16 text-center font-bold text-slate-800 bg-transparent border-none text-lg pointer-events-none">
+                                    <button type="button" onclick="changeVal('water', 1)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-slate-300 flex items-center justify-center font-bold text-lg text-slate-600 shadow-sm cursor-pointer">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار التحكم بالخطوات -->
+                    <div class="mt-8 pt-6 border-t border-slate-100 flex justify-between items-center">
+                        <button type="button" id="prevBtn" onclick="navigateStep(-1)" class="bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold px-6 py-3 rounded-xl transition-all opacity-0 pointer-events-none cursor-pointer" data-i18n="btn-prev">السابق</button>
+                        <button type="button" id="nextBtn" onclick="navigateStep(1)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-emerald-200 transition-all cursor-pointer" data-i18n="btn-next">التالي</button>
+                    </div>
+
+                </form>
+            </div>
         </div>
 
-        <div class="panel" data-panel="1">
-          <h3>⚡ الطاقة المنزلية</h3>
-          <p class="sub">استهلاك الكهرباء والغاز في مسكنك، مقسومًا على عدد الأفراد.</p>
-          <div class="field">
-            <label>فاتورة الكهرباء الشهرية <span class="val" id="v-elec">250 كيلوواط/ساعة</span></label>
-            <input type="range" id="elec" min="0" max="1000" step="10" value="250" oninput="syncVal('elec','v-elec',' كيلوواط/ساعة')">
-          </div>
-          <div class="field">
-            <label>قوارير الغاز المنزلي شهريًا <span class="val" id="v-gas">1 قارورة</span></label>
-            <input type="range" id="gas" min="0" max="6" step="1" value="1" oninput="syncVal('gas','v-gas',' قارورة')">
-          </div>
-          <div class="field">
-            <label>عدد الأفراد في المسكن <span class="val" id="v-home">4 أفراد</span></label>
-            <input type="range" id="home" min="1" max="10" step="1" value="4" oninput="syncVal('home','v-home',' أفراد')">
-          </div>
-          <div class="choice-grid" style="margin-top:8px">
-            <div class="choice selected" data-group="energySource" data-value="1"><span class="ic">🔌</span>شبكة الكهرباء العادية</div>
-            <div class="choice" data-group="energySource" data-value="0.4"><span class="ic">☀️</span>مصادر متجددة جزئيًا</div>
-          </div>
-        </div>
+        <!-- قسم عرض النتائج والتوصيات -->
+        <section id="resultsSection" class="mt-12 space-y-8 hidden">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-8 shadow-xl relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 text-slate-700/20 text-9xl pointer-events-none"><i class="fa-solid fa-chart-pie"></i></div>
+                <h2 class="text-2xl font-bold mb-6 text-center" data-i18n="res-title">تقرير بصمتك البيئية التفصيلي</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div class="text-center md:text-inline">
+                        <p class="text-slate-400 text-sm font-semibold" data-i18n="res-total-lbl">مجموع انبعاثاتك السنوية التقريبية</p>
+                        <p class="text-5xl md:text-6xl font-black text-emerald-400 my-2"><span id="totalEmissions">0.00</span> <span class="text-lg font-normal text-slate-300" data-i18n="ton-co2">طن CO₂</span></p>
+                        <p id="comparisonMessage" class="text-sm text-slate-300 mt-4 leading-relaxed"></p>
+                    </div>
+                    <div class="bg-white/5 p-4 rounded-2xl backdrop-blur-sm max-w-[280px] mx-auto w-full">
+                        <canvas id="emissionsChart"></canvas>
+                    </div>
+                </div>
+            </div>
 
-        <div class="panel" data-panel="2">
-          <h3>🍽️ الغذاء</h3>
-          <p class="sub">نمط تغذيتك الأسبوعي له أثر مباشر على بصمتك الكربونية.</p>
-          <div class="choice-grid">
-            <div class="choice" data-group="diet" data-value="3.3"><span class="ic">🥩</span>لحوم يوميًا</div>
-            <div class="choice selected" data-group="diet" data-value="2.5"><span class="ic">🍗</span>لحوم عدة مرات/أسبوع</div>
-            <div class="choice" data-group="diet" data-value="1.7"><span class="ic">🐟</span>أسماك ودواجن بالأساس</div>
-            <div class="choice" data-group="diet" data-value="1.1"><span class="ic">🥕</span>نباتي غالبًا</div>
-            <div class="choice" data-group="diet" data-value="0.8"><span class="ic">🌱</span>نباتي كليًا</div>
-          </div>
-          <div class="field" style="margin-top:26px">
-            <label>هدر الطعام أسبوعيًا <span class="val" id="v-waste-food">متوسط</span></label>
-            <input type="range" id="wasteFood" min="0" max="2" step="1" value="1" oninput="wasteLevel()">
-            <div class="hint">0 = هدر شبه معدوم · 1 = متوسط · 2 = مرتفع</div>
-          </div>
-        </div>
+            <!-- قسم التوصيات الذكية -->
+            <div class="bg-white rounded-3xl p-8 shadow-md border border-slate-100">
+                <h3 class="text-xl font-bold text-slate-950 mb-6 flex items-center gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span data-i18n="recom-title">خطة عمل مخصصة لتقليص أثرك</span>
+                </h3>
+                <div id="recommendationsList" class="space-y-4"></div>
+            </div>
+        </section>
+    </main>
 
-        <div class="panel" data-panel="3">
-          <h3>🗑️ النفايات</h3>
-          <p class="sub">كمية النفايات المنزلية وسلوكك في الفرز وإعادة التدوير.</p>
-          <div class="field">
-            <label>كمية النفايات أسبوعيًا للفرد <span class="val" id="v-tras
+    <!-- تذييل الصفحة -->
+    <footer class="bg-slate-900 text-slate-400 text-sm mt-20 border-t border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <h4 class="text-white font-bold text-base mb-3" data-i18n="footer-meth-title">المنهجية العلمية والشفافية</h4>
+                <p class="leading-relaxed text-slate-400 text-xs md:text-sm" data-i18n="footer-meth-desc">الحسابات المعتمدة في هذه الأداة هي تقديرية ومبنية على معاملات الانبعاث القياسية المأخوذة من الوكالة الوطنية للتحكم في الطاقة (ANME) والهيئة الحكومية الدولية المعنية بتغير المناخ (IPCC). هذه الأداة تعليمية وتوعوية لمساعدتك على فهم الاتجاه العام لاستهلاكك وليست تدقيقًا رسميًا صارمًا.</p>
+            </div>
+            <div class="flex flex-col justify-between items-center md:items-end">
+                <p class="text-xs text-slate-500" data-i18n="footer-copy">© 2026 مشروع بصمتي البيئية. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ملف برمجة التفاعلات والحسابات واللغات الثلاث -->
+    <script>
+        // القاموس الموسع: عربية، فرنسية، إنجليزية
+        const i18n = {
+            ar: {
+                "logo": "بصمتي البيئية", "hero-tag": "تحدّي المناخ يبدأ من الوعي",
+                "hero-title": "اكتشف أثرك البيئي الخفي في ثوانٍ", "hero-desc": "نحن لا نرى غاز ثاني أكسيد الكربون، لكن أفعالنا اليومية تحرره. حوّل عاداتك إلى أرقام ملموسة وساهم في حماية تونس وكوكبنا.",
+                "ref-tn": "المعدل الوطني (تونس)", "ref-world": "المعدل العالمي", "ref-paris": "هدف اتفاقية باريس", "ton-yr": "طن/سنة",
+                "step1-title": "النقل والمواصلات", "step2-title": "الطاقة المنزلية", "step3-title": "النظام الغذائي", "step4-title": "إدارة النفايات", "step5-title": "استهلاك المياه",
+                "q1-head": "تنقلاتك الأسبوعية بالسيارة أو وسائل النقل", "q1-l1": "المسافة المقطوعة بالسيارة (أسبوعيًا)", "q1-u1": "كيلومتر", "q1-l2": "استخدام النقل العمومي (حافلة، مترو)", "q1-u2": "ساعات في الأسبوع",
+                "q2-head": "استهلاك الطاقة الكهربائية والغاز في المنزل", "q2-l1": "قيمة فاتورة الكهرباء التقريبية (شهرين)", "q2-u1": "دينار تونسي (TND)",
+                "q3-head": "نمط استهلاك اللحوم الحمراء والبيضاء", "q3-l1": "عدد الوجبات التي تحتوي على لحوم حمراء", "q3-u1": "وجبات في الأسبوع",
+                "q4-head": "إنتاج النفايات المنزلية ومدى فرزها", "q4-l1": "أكياس القمامة الممتلئة المنتجة عائلياً", "q4-u1": "أكياس في الأسبوع",
+                "q5-head": "معدل استهلاك المياه في النشاطات اليومية", "q5-l1": "معدل مرات الاستحمام الأسبوعية المعتادة", "q5-u1": "مرة في الأسبوع",
+                "btn-prev": "السابق", "btn-next": "التالي", "btn-calc": "احسب الآن 🚀",
+                "res-title": "تقرير بصمتك البيئية التفصيلي", "res-total-lbl": "مجموع انبعاثاتك السنوية التقريبية", "ton-co2": "طن CO₂",
+                "recom-title": "خطة عمل مخصصة لتقليص أثرك", "footer-meth-title": "المنهجية العلمية والشفافية",
+                "footer-meth-desc": "الحسابات المعتمدة في هذه الأداة هي تقديرية ومبنية على معاملات الانبعاث القياسية المأخوذة من الوكالة الوطنية للتحكم في الطاقة (ANME) والهيئة الحكومية الدولية المعنية بتغير المناخ (IPCC). هذه الأداة تعليمية وتوعوية لمساعدتك على فهم الاتجاه العام لاستهلاكك وليست تدقيقًا رسميًا صارمًا.",
+                "footer-copy": "© 2026 مشروع بصمتي البيئية. جميع الحقوق محفوظة."
+            },
+            fr: {
+                "logo": "EcoEmpreinte", "hero-tag": "Le défi climatique commence par la conscience",
+                "hero-title": "Découvrez votre impact environnemental caché", "hero-desc": "Le CO2 est invisible, mais nos actions le libèrent. Transformez vos habitudes en chiffres concrets pour protéger notre planète.",
+                "ref-tn": "Moyenne Nationale (Tunisie)", "ref-world": "Moyenne Mondiale", "ref-paris": "Objectif Accord de Paris", "ton-yr": "tonnes/an",
+                "step1-title": "Transport & Mobilité", "step2-title": "Énergie Domestique", "step3-title": "Régime Alimentaire", "step4-title": "Gestion des Déchets", "step5-title": "Consommation d'Eau",
+                "q1-head": "Vos déplacements hebdomadaires", "q1-l1": "Distance parcourue en voiture", "q1-u1": "km par semaine", "q1-l2": "Transports en commun (Bus, Métro)", "q1-u2": "heures par semaine",
+                "q2-head": "Consommation d'énergie à la maison", "q2-l1": "Facture d'électricité approximative (Bimestrielle)", "q2-u1": "Dinar Tunisien (TND)",
+                "q3-head": "Votre consommation de viande rouge", "q3-l1": "Nombre de repas avec de la viande rouge", "q3-u1": "repas par semaine",
+                "q4-head": "Production de déchets ménagers", "q4-l1": "Sacs poubelles remplis par semaine", "q4-u1": "sacs par semaine",
+                "q5-head": "Consommation d'eau quotidienne", "q5-l1": "Nombre de douches prises par semaine", "q5-u1": "douches par semaine",
+                "btn-prev": "Précédent", "btn-next": "Suivant", "btn-calc": "Calculer 🚀",
+                "res-title": "Rapport détaillé de votre empreinte", "res-total-lbl": "Vos émissions annuelles estimées", "ton-co2": "tonnes CO₂",
+                "recom-title": "Plan d'action personnalisé", "footer-meth-title": "Méthodologie Scientifique & Transparence",
+                "footer-meth-desc": "Les calculs sont basés sur les facteurs d'émission de l'ANME (Tunisie) et du GIEC. Cet outil est éducatif pour comprendre vos habitudes et ne constitue pas un audit officiel.",
+                "footer-copy": "© 2026 Projet EcoEmpreinte. Tous droits réservés."
+            },
+            en: {
+                "logo": "EcoFootprint", "hero-tag": "Climate challenge begins with awareness",
+                "hero-title": "Discover your hidden environmental impact", "hero-desc": "CO2 is invisible, but our daily habits release it. Convert your actions into tangible numbers and help protect our planet.",
+                "ref-tn": "National Average (Tunisia)", "ref-world": "Global Average", "ref-paris": "Paris Agreement Target", "ton-yr": "tons/year",
+                "step1-title": "Transport & Mobility", "step2-title": "Home Energy", "step3-title": "Diet & Food", "step4-title": "Waste Management", "step5-title": "Water Consumption",
+                "q1-head": "Your weekly commuting habits", "q1-l1": "Distance traveled by car", "q1-u1": "km per week", "q1-l2": "Public transport usage (Bus, Metro)", "q1-u2": "hours per week",
+                "q2-head": "Home energy and electricity consumption", "q2-l1": "Approximate electricity bill (Bimonthly)", "q2-u1": "Tunisian Dinar (TND)",
+                "q3-head": "Red and white meat consumption pattern", "q3-l1": "Number of meals containing red meat", "q3-u1": "meals per week",
+                "q4-head": "Household waste production and sorting", "q4-l1": "Filled garbage bags produced weekly", "q4-u1": "bags per week",
+                "q5-head": "Water consumption in daily activities", "q5-l1": "Usual weekly shower frequency", "q5-u1": "times per week",
+                "btn-prev": "Previous", "btn-next": "Next", "btn-calc": "Calculate Now 🚀",
+                "res-title": "Your Detailed Carbon Footprint Report", "res-total-lbl": "Your Estimated Annual Emissions", "ton-co2": "tons CO₂",
+                "recom-title": "Customized Action Plan to Reduce Impact", "footer-meth-title": "Scientific Methodology & Transparency",
+                "footer-meth-desc": "Calculations used in this tool are estimates based on standard emission factors from the National Agency for Energy Management (ANME Tunisia) and the IPCC. This is an educational tool, not an official audit.",
+                "footer-copy": "© 2026 EcoFootprint Project. All rights reserved."
+            }
+        };
+
+        const langRotation = ['ar', 'en', 'fr'];
+        let currentLangIndex = 0; // تبدأ بالعربية
+        let currentStep = 1;
+        const totalSteps = 5;
+        let chartInstance = null;
+
+        // دالة تدوير اللغات (عربي -> إنجليزي -> فرنسي)
+        function rotateLanguage() {
+            currentLangIndex = (currentLangIndex + 1) % langRotation.length;
+            const lang = langRotation[currentLangIndex];
+            
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            // تغيير الخط حسب اللغة
+            if (lang === 'ar') {
+                document.body.className = "bg-slate-50 text-slate-800 font-ar transition-all duration-300";
+            } else {
+                document.body.className = "bg-slate-50 text-slate-800 font-en-fr transition-all duration-300";
+            }
+
+            // النص الذي سيظهر على الزر يمثل اللغة القادمة في التدوير
+            const nextLangMap = { 'ar': 'English', 'en': 'Français', 'fr': 'العربية' };
+            document.getElementById('langBtnText').innerText = nextLangMap[lang];
+
+            updateStepHeader();
+            applyLocalization();
+            if(!document.getElementById('resultsSection').classList.contains('hidden')) {
+                calculateEmissions(); 
+            }
+        }
+
+        function applyLocalization() {
+            const lang = langRotation[currentLangIndex];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (i18n[lang][key]) el.innerText = i18n[lang][key];
+            });
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentStep === totalSteps) {
+                nextBtn.innerText = i18n[lang]['btn-calc'];
+            }
+        }
+
+        function changeVal(id, amount) {
+            const input = document.getElementById(id);
+            let val = parseInt(input.value) + amount;
+            if (val < 0) val = 0;
+            input.value = val;
+        }
+
+        function updateStepHeader() {
+            const lang = langRotation[currentLangIndex];
+            document.getElementById('stepNumber').innerText = currentStep;
+            document.getElementById('stepTitle').innerText = i18n[lang][`step${currentStep}-title`];
+            document.getElementById('progressBar').style.width = `${(currentStep / totalSteps) * 100}%`;
+        }
+
+        function navigateStep(direction) {
+            const lang = langRotation[currentLangIndex];
+            if (direction === 1 && currentStep === totalSteps) {
+                calculateEmissions();
+                return;
+            }
+
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep += direction;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+
+            if (currentStep > 1) {
+                prevBtn.classList.remove('opacity-0', 'pointer-events-none');
+            } else {
+                prevBtn.classList.add('opacity-0', 'pointer-events-none');
+            }
+
+            if (currentStep === totalSteps) {
+                nextBtn.innerText = i18n[lang]['btn-calc'];
+                nextBtn.className = "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-emerald-200 transition-all cursor-pointer";
+            } else {
+                nextBtn.innerText = i18n[lang]['btn-next'];
+                nextBtn.className = "bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-xl shadow-lg shadow-emerald-200 transition-all cursor-pointer";
+            }
+
+            updateStepHeader();
+        }
+
+        function calculateEmissions() {
+            const lang = langRotation[currentLangIndex];
+            const carKm = parseFloat(document.getElementById('car').value) || 0;
+            const publicHrs = parseFloat(document.getElementById('public').value) || 0;
+            const electricityTnd = parseFloat(document.getElementById('electricity').value) || 0;
+            const meatMeals = parseFloat(document.getElementById('meat').value) || 0;
+            const wasteBags = parseFloat(document.getElementById('waste').value) || 0;
+            const waterShowers = parseFloat(document.getElementById('water').value) || 0;
+
+            const transportImpact = ((carKm * 52 * 0.18) + (publicHrs * 52 * 0.8)) / 1000;
+            const energyImpact = (electricityTnd * 6 * 0.53) / 1000;
+            const foodImpact = (meatMeals * 52 * 4.5) / 1000;       
+            const wasteImpact = (wasteBags * 52 * 1.2) / 1000;
+            const waterImpact = (waterShowers * 52 * 0.2) / 1000;
+
+            const total = transportImpact + energyImpact + foodImpact + wasteImpact + waterImpact;
+            document.getElementById('totalEmissions').innerText = total.toFixed(2);
+
+            let msg = "";
+            if (lang === 'ar') {
+                msg = `بصمتك البيئية تبلغ <strong>${total.toFixed(2)} طن</strong> سنوياً. `;
+                if (total <= 2.6) msg += "أنت أفضل من المعدل الوطني التونسي (2.6 طن)! عمل رائع ومميز.";
+                else if (total <= 4.7) msg += "أنت أعلى من المعدل التونسي ولكنك أقل من المعدل العالمي (4.7 طن).";
+                else msg += "أنت تفوق المعدل العالمي بشكل كبير! يجب مراجعة سلوكياتك الاستهلاكية حماية للبيئة.";
+            } else if (lang === 'en') {
+                msg = `Your carbon footprint is <strong>${total.toFixed(2)} tons</strong>/year. `;
+                if (total <= 2.6) msg += "Great job! You are below the Tunisian national average (2.6 tons).";
+                else if (total <= 4.7) msg += "You are above the Tunisian average but below the global average (4.7 tons).";
+                else msg += "Your footprint is quite high! Consider making sustainable changes to lower your impact.";
+            } else {
+                msg = `Votre empreinte est de <strong>${total.toFixed(2)} tonnes</strong>/an. `;
+                if (total <= 2.6) msg += "Excellent ! Vous êtes en dessous de la moyenne nationale tunisienne (2.6 tonnes).";
+                else if (total <= 4.7) msg += "Vous êtes au-dessus de la moyenne tunisienne mais en dessous de la moyenne mondiale (4.7 tonnes).";
+                else msg += "Votre empreinte est très élevée. Des changements urgents sont recommandés.";
+            }
+            document.getElementById('comparisonMessage').innerHTML = msg;
+
+            const resultsSection = document.getElementById('resultsSection');
+            resultsSection.classList.remove('hidden');
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+
+            renderChart(transportImpact, energyImpact, foodImpact, wasteImpact, waterImpact);
+            generateRecommendations(transportImpact, energyImpact, foodImpact, wasteImpact, waterImpact);
+        }
+
+        function renderChart(t, e, f, ws, wt) {
+            const ctx = document.getElementById('emissionsChart').getContext('2d');
+            const lang = langRotation[currentLangIndex];
+            
+            let labels = ['نقل', 'طاقة', 'غذاء', 'نفايات', 'ماء'];
+            if (lang === 'en') labels = ['Transport', 'Energy', 'Food', 'Waste', 'Water'];
+            if (lang === 'fr') labels = ['Transport', 'Énergie', 'Alimentation', 'Déchets', 'Eau'];
+            
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: [t, e, f, ws, wt],
+                        backgroundColor: ['#3b82f6', '#f59e0b', '#f97316', '#a855f7', '#06b6d4'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    plugins: { legend: { display: false } },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function generateRecommendations(t, e, f, ws, wt) {
+            const listContainer = document.getElementById('recommendationsList');
+            listContainer.innerHTML = "";
+            const lang = langRotation[currentLangIndex];
+
+            const items = [
+                { id: 't', val: t, ar: "حاول استخدام الدراجة الهوائية أو النقل الجماعي لتقليل انبعاثات سيارتك الشخصية.", en: "Try using public transport or a bicycle to lower your private car emissions.", fr: "Essayez d'utiliser le vélo ou les transports en commun pour réduire l'impact de votre voiture.", icon: "fa-car", color: "text-blue-500" },
+                { id: 'e', val: e, ar: "استبدل المصابيح التقليدية بمصابيح LED، واحرص على إطفاء الأجهزة تماماً عند عدم الاستخدام.", en: "Switch to LED bulbs and unplug electronic devices when not in use.", fr: "Remplacez vos ampoules par des LED et débranchez les appareils en veille.", icon: "fa-bolt", color: "text-amber-500" },
+                { id: 'f', val: f, ar: "تقليل استهلاك اللحوم الحمراء واستبدالها بالبروتينات النباتية ليومين في الأسبوع يحدث فرقاً هائلاً.", en: "Reducing red meat intake in favor of plant-based meals 2 days a week creates a massive difference.", fr: "Réduire la viande rouge au profit de repas végétaux 2 jours par semaine fait une énorme différence.", icon: "fa-utensils", color: "text-orange-500" },
+                { id: 'ws', val: ws, ar: "ابدأ بفرز القمامة من المنبع (بلاستيك، ورق) لدعم وتسهيل عمليات إعادة التدوير المحلية.", en: "Start sorting your waste (plastic, paper) to support local recycling initiatives.", fr: "Commencez à trier vos déchets pour encourager le recyclage local.", icon: "fa-trash-can", color: "text-purple-500" },
+                { id: 'wt', val: wt, ar: "تقليص وقت الاستحمام بمقدار دقيقتين فقط يوفر آلاف اللترات من المياه الساخنة والطاقة سنوياً.", en: "Shortening your shower time by just 2 minutes saves thousands of liters of hot water and energy annually.", fr: "Raccourcir vos douches de 2 minutes économise des milliers de litres d'eau et d'énergie par an.", icon: "fa-droplet", color: "text-cyan-500" }
+            ];
+
+            items.sort((a, b) => b.val - a.val);
+
+            items.forEach(item => {
+                const text = item[lang];
+                const html = `
+                    <div class="flex items-start gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100 hover:border-slate-200 transition-all">
+                        <div class="${item.color} text-xl mt-1"><i class="fa-solid ${item.icon}"></i></div>
+                        <p class="text-sm text-slate-700 font-semibold leading-relaxed">${text}</p>
+                    </div>
+                `;
+                listContainer.innerHTML += html;
+            });
+        }
+    </script>
+</body>
+</html>
