@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>بصمتي البيئية — احسب أثرك الكربوني</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root{
+    --pine:#173425;
+    --pine-2:#1F4230;
+    --sage:#7BA083;
+    --sage-light:#B9CCB9;
+    --clay:#BA5D2E;
+    --clay-light:#E08A52;
+    --sand:#EFE8D8;
+    --sand-2:#E3D9C2;
+    --ink:#15201A;
+    --sky:#245E6E;
+    --paper:#FBF8F1;
+    --danger:#B5432E;
+    --ok:#3E7C4A;
+    --warn:#C08A2E;
+    --radius:18px;
+    --shadow: 0 14px 40px -18px rgba(23,52,37,0.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Tajawal', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.7;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4, .display{
+    font-family:'Cairo', sans-serif;
+  }
+  a{color:inherit;}
+  img{max-width:100%;}
+  .container{
+    max-width:1120px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+  ::selection{ background:var(--clay-light); color:var(--paper); }
+
+  .zellige{
+    background-image:
+      radial-gradient(circle at 0 0, transparent 9px, var(--pine-2) 9.5px, var(--pine-2) 10px, transparent 10.5px),
+      radial-gradient(circle at 40px 40px, transparent 9px, var(--pine-2) 9.5px, var(--pine-2) 10px, transparent 10.5px);
+    background-size:40px 40px;
+  }
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(23,52,37,0.94);
+    backdrop-filter:blur(6px);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px; max-width:1120px; margin:0 auto;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    color:var(--sand); font-family:'Cairo',sans-serif; font-weight:800; font-size:1.15rem;
+  }
+  .brand .mark{
+    width:34px; height:34px; border-radius:50%;
+    background:conic-gradient(from 220deg, var(--sage) 0deg, var(--clay) 140deg, var(--sky) 260deg, var(--sage) 360deg);
+    display:inline-block;
+    box-shadow: inset 0 0 0 3px var(--pine);
+  }
+  .navlinks{ display:flex; gap:26px; font-size:.95rem; color:var(--sand-2);}
+  .navlinks a{ text-decoration:none; opacity:.85; transition:opacity .2s;}
+  .navlinks a:hover{ opacity:1; color:var(--sage-light);}
+  .nav-cta{
+    background:var(--clay); color:var(--paper); border:none;
+    padding:10px 20px; border-radius:999px; font-family:'Tajawal'; font-weight:700; font-size:.9rem;
+    cursor:pointer; transition:transform .15s, background .2s;
+  }
+  .nav-cta:hover{ background:var(--clay-light); transform:translateY(-1px);}
+
+  .hero{
+    position:relative;
+    background:radial-gradient(120% 140% at 20% -10%, var(--pine-2), var(--pine) 55%, #0F2318 100%);
+    color:var(--sand);
+    padding:76px 0 90px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(circle at 12% 18%, transparent 40px, rgba(255,255,255,0.05) 41px, rgba(255,255,255,0.05) 42px, transparent 43px),
+      radial-gradient(circle at 88% 30%, transparent 60px, rgba(255,255,255,0.04) 61px, rgba(255,255,255,0.04) 62px, transparent 63px),
+      radial-gradient(circle at 70% 85%, transparent 50px, rgba(255,255,255,0.05) 51px, rgba(255,255,255,0.05) 52px, transparent 53px);
+    pointer-events:none;
+  }
+  .hero-grid{
+    position:relative; z-index:2;
+    display:grid; grid-template-columns:1.15fr .85fr; gap:50px; align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:8px;
+    font-size:.82rem; letter-spacing:.02em; color:var(--sage-light);
+    background:rgba(123,160,131,0.12); border:1px solid rgba(123,160,131,0.35);
+    padding:6px 14px; border-radius:999px; margin-bottom:22px;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--sage); box-shadow:0 0 0 4px rgba(123,160,131,0.25);}
+  .hero h1{
+    font-size:clamp(2.1rem, 4.4vw, 3.4rem);
+    font-weight:900; line-height:1.25; color:#fff;
+    margin-bottom:20px;
+  }
+  .hero h1 span{ color:var(--clay-light);}
+  .hero p{
+    font-size:1.08rem; color:var(--sand-2); max-width:52ch; margin-bottom:30px;
+  }
+  .hero-actions{ display:flex; gap:14px; flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--clay); color:#fff; border:none;
+    padding:15px 30px; border-radius:999px; font-family:'Cairo'; font-weight:700; font-size:1rem;
+    cursor:pointer; transition:transform .15s, box-shadow .2s; box-shadow:0 10px 24px -8px rgba(186,93,46,0.6);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 14px 30px -8px rgba(186,93,46,0.75);}
+  .btn-ghost{
+    background:transparent; color:var(--sand); border:1px solid rgba(255,255,255,0.3);
+    padding:15px 26px; border-radius:999px; font-family:'Tajawal'; font-weight:700; font-size:.95rem;
+    cursor:pointer; transition:.2s;
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.55);}
+  .hero-stats{ display:flex; gap:26px; margin-top:38px; flex-wrap:wrap;}
+  .hero-stats div{ min-width:110px;}
+  .hero-stats b{ display:block; font-family:'Cairo'; font-size:1.5rem; color:#fff;}
+  .hero-stats span{ font-size:.8rem; color:var(--sand-2);}
+
+  .gauge-wrap{
+    position:relative; display:flex; justify-content:center; align-items:center;
+  }
+  .gauge-card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.12);
+    border-radius:28px; padding:34px 30px;
+    text-align:center; backdrop-filter:blur(4px);
+    width:100%; max-width:340px;
+  }
+  .gauge-card .cap{ font-size:.85rem; color:var(--sage-light); margin-bottom:14px;}
+  #heroGauge{ width:220px; height:220px; margin:0 auto;}
+  .gauge-num{ font-family:'Cairo'; font-weight:900; font-size:2.3rem; color:#fff; margin-top:6px;}
+  .gauge-unit{ font-size:.8rem; color:var(--sand-2);}
+  .gauge-note{ margin-top:14px; font-size:.82rem; color:var(--sage-light);}
+
+  section{ padding:80px 0;}
+  .section-head{ max-width:640px; margin-bottom:46px;}
+  .kicker{
+    font-size:.8rem; font-weight:700; color:var(--clay); letter-spacing:.03em;
+    display:flex; align-items:center; gap:8px; margin-bottom:12px;
+  }
+  .kicker::before{ content:""; width:22px; height:2px; background:var(--clay); display:inline-block;}
+  .section-head h2{ font-size:clamp(1.6rem,3vw,2.2rem); color:var(--pine); font-weight:800;}
+  .section-head p{ color:#516152; margin-top:12px; font-size:1.02rem; max-width:60ch;}
+
+  .calc-shell{
+    background:#fff; border-radius:28px; box-shadow:var(--shadow);
+    border:1px solid var(--sand-2); overflow:hidden;
+  }
+  .calc-tabs{
+    display:flex; overflow-x:auto; background:var(--sand);
+    border-bottom:1px solid var(--sand-2);
+  }
+  .calc-tab{
+    flex:1; min-width:140px; text-align:center; padding:18px 10px;
+    font-family:'Cairo'; font-weight:700; font-size:.88rem; color:#7C8A7C;
+    cursor:pointer; border-bottom:3px solid transparent; transition:.2s; white-space:nowrap;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .calc-tab .n{
+    width:26px; height:26px; border-radius:50%; background:#fff; color:#7C8A7C;
+    display:flex; align-items:center; justify-content:center; font-size:.78rem; border:1px solid var(--sand-2);
+  }
+  .calc-tab.active{ color:var(--pine); border-bottom-color:var(--clay); background:#fff;}
+  .calc-tab.active .n{ background:var(--clay); color:#fff; border-color:var(--clay);}
+  .calc-tab.done .n{ background:var(--sage); color:#fff; border-color:var(--sage);}
+
+  .calc-body{ padding:40px; }
+  .panel{ display:none; animation:fade .35s ease; }
+  .panel.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel h3{ color:var(--pine); font-size:1.25rem; margin-bottom:6px;}
+  .panel .sub{ color:#6D7C6E; font-size:.92rem; margin-bottom:26px;}
+
+  .field{ margin-bottom:24px; }
+  .field label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:'Cairo'; font-weight:700; font-size:.94rem; color:var(--ink); margin-bottom:10px;
+  }
+  .field label .val{ color:var(--clay); font-family:'Tajawal'; font-weight:700;}
+  input[type=range]{
+    width:100%; -webkit-appearance:none; height:8px; border-radius:999px;
+    background:var(--sand-2); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+    background:var(--clay); border:4px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,0.25); cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:22px; height:22px; border-radius:50%; background:var(--clay); border:4px solid #fff; cursor:pointer;
+  }
+  .hint{ font-size:.8rem; color:#8B978B; margin-top:6px;}
+
+  .choice-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px;}
+  .choice{
+    border:1.5px solid var(--sand-2); border-radius:14px; padding:14px 12px; text-align:center;
+    cursor:pointer; transition:.15s; font-size:.88rem; font-weight:600; color:#516152;
+  }
+  .choice:hover{ border-color:var(--sage);}
+  .choice.selected{ border-color:var(--clay); background:#FDF3EC; color:var(--clay); font-weight:800;}
+  .choice .ic{ font-size:1.5rem; display:block; margin-bottom:6px;}
+
+  .panel-nav{ display:flex; justify-content:space-between; margin-top:34px; }
+  .btn-sm{
+    padding:12px 24px; border-radius:999px; border:1.5px solid var(--sand-2); background:#fff;
+    font-family:'Cairo'; font-weight:700; font-size:.9rem; color:var(--pine); cursor:pointer; transition:.2s;
+  }
+  .btn-sm.primary{ background:var(--pine); color:#fff; border-color:var(--pine); }
+  .btn-sm.primary:hover{ background:var(--pine-2);}
+  .btn-sm:hover{ border-color:var(--sage);}
+  .btn-sm:disabled{ opacity:.4; cursor:not-allowed;}
+
+  #results{ display:none; }
+  .result-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:28px;
+  }
+  .result-card{
+    background:#fff; border-radius:24px; padding:32px; box-shadow:var(--shadow); border:1px solid var(--sand-2);
+  }
+  .big-number{ text-align:center; padding:10px 0 6px;}
+  .big-number .num{ font-family:'Cairo'; font-weight:900; font-size:3.4rem; color:var(--pine);}
+  .big-number .unit{ color:#6D7C6E; font-size:.95rem;}
+  .compare-bar{ margin-top:22px; }
+  .compare-row{ display:flex; align-items:center; gap:12px; margin-bottom:14px; font-size:.86rem;}
+  .compare-row .label{ width:110px; color:#516152; flex-shrink:0;}
+  .compare-row .track{ flex:1; height:10px; background:var(--sand); border-radius:999px; overflow:hidden;}
+  .compare-row .fill{ height:100%; border-radius:999px; }
+  .compare-row .amt{ width:70px; text-align:left; font-weight:700; color:var(--pine); flex-shrink:0;}
+
+  .badge{
+    display:inline-block; padding:6px 16px; border-radius:999px; font-family:'Cairo'; font-weight:800; font-size:.82rem;
+    margin-top:8px;
+  }
+  .rec-list{ list-style:none; margin-top:18px; display:flex; flex-direction:column; gap:14px;}
+  .rec-list li{
+    display:flex; gap:12px; align-items:flex-start; font-size:.92rem; color:#3A473B;
+    background:var(--sand); border-radius:14px; padding:14px 16px;
+  }
+  .rec-list li .ic{ font-size:1.2rem; flex-shrink:0;}
+
+  canvas#breakdownChart{ max-height:280px; }
+
+  .tips-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px;}
+  .tip-card{
+    background:#fff; border:1px solid var(--sand-2); border-radius:20px; padding:26px;
+    transition:.2s; position:relative; overflow:hidden;
+  }
+  .tip-card:hover{ transform:translateY(-4px); box-shadow:var(--shadow); border-color:var(--sage);}
+  .tip-card .ic{
+    width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; margin-bottom:16px; background:var(--sand);
+  }
+  .tip-card h4{ font-family:'Cairo'; font-size:1.02rem; color:var(--pine); margin-bottom:8px;}
+  .tip-card p{ font-size:.88rem; color:#5C6B5D;}
+
+  .method{
+    background:var(--pine); color:var(--sand); border-radius:28px; padding:50px; position:relative; overflow:hidden;
+  }
+  .method::after{
+    content:""; position:absolute; inset:0;
+    background-image: radial-gradient(circle at 90% 10%, rgba(123,160,131,0.15), transparent 45%);
+  }
+  .method-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:26px; position:relative; z-index:1;}
+  .method-grid div b{ display:block; font-family:'Cairo'; font-size:1.7rem; color:var(--clay-light); margin-bottom:6px;}
+  .method-grid div span{ font-size:.85rem; color:var(--sand-2);}
+  .method p.note{ margin-top:30px; font-size:.85rem; color:var(--sand-2); position:relative; z-index:1; border-top:1px solid rgba(255,255,255,0.12); padding-top:20px;}
+
+  footer{
+    background:#0F2318; color:var(--sand-2); padding:44px 0; text-align:center; font-size:.85rem;
+  }
+  footer .brand{ justify-content:center; margin-bottom:10px; color:#fff;}
+
+  @media(max-width:880px){
+    .hero-grid{ grid-template-columns:1fr;}
+    .result-grid{ grid-template-columns:1fr;}
+    .method-grid{ grid-template-columns:repeat(2,1fr);}
+    .navlinks{ display:none;}
+    .calc-body{ padding:26px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+  :focus-visible{ outline:3px solid var(--sky); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="brand"><span class="mark"></span> بصمتي البيئية</div>
+    <div class="navlinks">
+      <a href="#calc">الحاسبة</a>
+      <a href="#tips">نصائح</a>
+      <a href="#method">المنهجية</a>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">ابدأ الحساب</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> أداة تفاعلية لحساب البصمة الكربونية</div>
+      <h1>اعرف أثرك على <span>الأرض</span>، بالأرقام لا بالتخمين</h1>
+      <p>حاسبة عربية تفصيلية تقيس بصمتك البيئية انطلاقًا من تنقلاتك واستهلاكك المنزلي وغذائك ونفاياتك، وتمنحك توصيات عملية لتقليصها — خطوة نحو بيئة أنظف تبدأ من عاداتك اليومية.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">احسب بصمتي الآن ←</button>
+        <button class="btn-ghost" onclick="document.getElementById('method').scrollIntoView({behavior:'smooth'})">كيف نحسبها؟</button>
+      </div>
+      <div class="hero-stats">
+        <div><b>5</b><span>محاور قياس دقيقة</span></div>
+        <div><b>&lt;3</b><span>دقائق لإتمام الحساب</span></div>
+        <div><b>+12</b><span>توصية عملية مخصصة</span></div>
+      </div>
+    </div>
+    <div class="gauge-wrap">
+      <div class="gauge-card">
+        <div class="cap">المعدّل التونسي التقريبي للفرد سنويًا</div>
+        <canvas id="heroGauge"></canvas>
+        <div class="gauge-num">2.3</div>
+        <div class="gauge-unit">طن CO₂e / سنة</div>
+        <div class="gauge-note">🌿 قارن بصمتك الشخصية بهذا المعدل بعد إتمام الحاسبة</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="container">
+    <div class="section-head">
+      <div class="kicker">الحاسبة</div>
+      <h2>أدخل بيانات نمط حياتك</h2>
+      <p>خمس خطوات سريعة. كل رقم تُدخله يُترجَم مباشرة إلى انبعاثات ثاني أكسيد الكربون المكافئ (CO₂e) باستخدام معاملات انبعاث معتمدة دوليًا.</p>
+    </div>
+
+    <div class="calc-shell">
+      <div class="calc-tabs" id="tabs"></div>
+      <div class="calc-body">
+
+        <div class="panel active" data-panel="0">
+          <h3>🚗 النقل والتنقل</h3>
+          <p class="sub">المسافات الأسبوعية التي تقطعها بمختلف وسائل النقل.</p>
+          <div class="field">
+            <label>سيارة شخصية (بنزين/ديزل) <span class="val" id="v-car">40 كم/أسبوع</span></label>
+            <input type="range" id="car" min="0" max="700" step="10" value="40" oninput="syncVal('car','v-car',' كم/أسبوع')">
+          </div>
+          <div class="field">
+            <label>النقل العمومي (حافلة/مترو/قطار) <span class="val" id="v-bus">20 كم/أسبوع</span></label>
+            <input type="range" id="bus" min="0" max="500" step="10" value="20" oninput="syncVal('bus','v-bus',' كم/أسبوع')">
+          </div>
+          <div class="field">
+            <label>دراجة نارية <span class="val" id="v-moto">0 كم/أسبوع</span></label>
+            <input type="range" id="moto" min="0" max="300" step="10" value="0" oninput="syncVal('moto','v-moto',' كم/أسبوع')">
+          </div>
+          <div class="field">
+            <label>رحلات جوية <span class="val" id="v-flight">1 رحلة/سنة</span></label>
+            <input type="range" id="flight" min="0" max="10" step="1" value="1" oninput="syncVal('flight','v-flight',' رحلة/سنة')">
+            <div class="hint">تُحسب كرحلات متوسطة المسافة (~1500 كم).</div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="1">
+          <h3>⚡ الطاقة المنزلية</h3>
+          <p class="sub">استهلاك الكهرباء والغاز في مسكنك، مقسومًا على عدد الأفراد.</p>
+          <div class="field">
+            <label>فاتورة الكهرباء الشهرية <span class="val" id="v-elec">250 كيلوواط/ساعة</span></label>
+            <input type="range" id="elec" min="0" max="1000" step="10" value="250" oninput="syncVal('elec','v-elec',' كيلوواط/ساعة')">
+          </div>
+          <div class="field">
+            <label>قوارير الغاز المنزلي شهريًا <span class="val" id="v-gas">1 قارورة</span></label>
+            <input type="range" id="gas" min="0" max="6" step="1" value="1" oninput="syncVal('gas','v-gas',' قارورة')">
+          </div>
+          <div class="field">
+            <label>عدد الأفراد في المسكن <span class="val" id="v-home">4 أفراد</span></label>
+            <input type="range" id="home" min="1" max="10" step="1" value="4" oninput="syncVal('home','v-home',' أفراد')">
+          </div>
+          <div class="choice-grid" style="margin-top:8px">
+            <div class="choice selected" data-group="energySource" data-value="1"><span class="ic">🔌</span>شبكة الكهرباء العادية</div>
+            <div class="choice" data-group="energySource" data-value="0.4"><span class="ic">☀️</span>مصادر متجددة جزئيًا</div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="2">
+          <h3>🍽️ الغذاء</h3>
+          <p class="sub">نمط تغذيتك الأسبوعي له أثر مباشر على بصمتك الكربونية.</p>
+          <div class="choice-grid">
+            <div class="choice" data-group="diet" data-value="3.3"><span class="ic">🥩</span>لحوم يوميًا</div>
+            <div class="choice selected" data-group="diet" data-value="2.5"><span class="ic">🍗</span>لحوم عدة مرات/أسبوع</div>
+            <div class="choice" data-group="diet" data-value="1.7"><span class="ic">🐟</span>أسماك ودواجن بالأساس</div>
+            <div class="choice" data-group="diet" data-value="1.1"><span class="ic">🥕</span>نباتي غالبًا</div>
+            <div class="choice" data-group="diet" data-value="0.8"><span class="ic">🌱</span>نباتي كليًا</div>
+          </div>
+          <div class="field" style="margin-top:26px">
+            <label>هدر الطعام أسبوعيًا <span class="val" id="v-waste-food">متوسط</span></label>
+            <input type="range" id="wasteFood" min="0" max="2" step="1" value="1" oninput="wasteLevel()">
+            <div class="hint">0 = هدر شبه معدوم · 1 = متوسط · 2 = مرتفع</div>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="3">
+          <h3>🗑️ النفايات</h3>
+          <p class="sub">كمية النفايات المنزلية وسلوكك في الفرز وإعادة التدوير.</p>
+          <div class="field">
+            <label>كمية النفايات أسبوعيًا للفرد <span class="val" id="v-tras
